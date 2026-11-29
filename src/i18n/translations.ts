@@ -145,6 +145,13 @@ export interface TranslationDictionary {
     stage1ErrorTooLarge: string;
     stage1ErrorGeneric: string;
     stepReadyBadge: string;
+    stepMissingBadge: string;
+    stepScrollBtn: string;
+    stepNeededAfterCapture: string;
+    quickCaptureHeading: string;
+    quickCaptureSupport: string;
+    autoCaptureLabel: string;
+    autoCaptureCountdown: string;
     stage2Heading: string;
     stage2Support: string;
     methodCapture: string;
@@ -160,6 +167,7 @@ export interface TranslationDictionary {
     cameraInsecureContext: string;
     cameraIdleHelp: string;
     uploadImageBtn: string;
+    uploadImageQuickBtn: string;
     useSampleImageBtn: string;
     imageFormatNote: string;
     imageRetakeBtn: string;
@@ -397,7 +405,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     inspection: {
       pageHeading: 'Start an Inspection',
       pageSupport:
-        'Upload the STEP reference model first. Next, capture an image of the part to begin the quality check.',
+        'Capture or upload your part image directly above, or scroll down to choose your STEP reference model.',
       stage1Indicator: '1. Upload STEP Model',
       stage2Indicator: '2. Capture Part Image',
       stage3Indicator: '3. Inspection Processing',
@@ -424,6 +432,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       stage1ErrorTooLarge: 'The selected file exceeds the 100 MB frontend validation limit.',
       stage1ErrorGeneric: 'Upload could not be completed. Please try again.',
       stepReadyBadge: 'STEP model ready',
+      stepMissingBadge: 'No STEP model selected',
+      stepScrollBtn: 'Choose STEP Model Below',
+      stepNeededAfterCapture: 'Part image ready. Scroll down to choose a STEP model to run inspection.',
+      quickCaptureHeading: 'Capture Camera',
+      quickCaptureSupport:
+        'Enable your camera for direct auto-capture or manual snapshot, or click Upload Image to choose a JPG/PNG file.',
+      autoCaptureLabel: 'Auto-Capture',
+      autoCaptureCountdown: 'Auto-capturing in',
       stage2Heading: 'Capture Part Image',
       stage2Support:
         'Position the part correctly and capture a clear image, or upload an existing photograph.',
@@ -443,8 +459,9 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       cameraInsecureContext:
         'Live browser camera requires HTTPS or localhost (secure context). Use Upload Image below to select a JPG or PNG photograph.',
       cameraIdleHelp:
-        'Enable your connected camera for live capture, or switch to Upload Image to choose a JPG/JPEG/PNG file.',
-      uploadImageBtn: 'Select Part Photograph',
+        'Enable your connected camera for live auto-capture, or click Upload Image to choose a JPG/JPEG/PNG file.',
+      uploadImageBtn: 'Upload Image',
+      uploadImageQuickBtn: 'Upload Image',
       useSampleImageBtn: 'Capture Sample Part Photo (DEMO)',
       imageFormatNote: 'Supported image formats: JPG, JPEG, PNG (max 25 MB)',
       imageRetakeBtn: 'Retake / Recapture',
@@ -695,7 +712,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     inspection: {
       pageHeading: 'ಪರಿಶೀಲನೆ ಪ್ರಾರಂಭಿಸಿ',
       pageSupport:
-        'ಮೊದಲು STEP ಉಲ್ಲೇಖ ಮಾದರಿಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. ನಂತರ ಗುಣಮಟ್ಟ ಪರಿಶೀಲನೆಗಾಗಿ ಭಾಗದ ಚಿತ್ರವನ್ನು ಸೆರೆಹಿಡಿಯಿರಿ.',
+        'ಮೇಲೆ ನೇರವಾಗಿ ಭಾಗದ ಚಿತ್ರವನ್ನು ಸೆರೆಹಿಡಿಯಿರಿ ಅಥವಾ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, ಅಥವಾ STEP ಮಾದರಿ ಆಯ್ಕೆಮಾಡಲು ಕೆಳಗೆ ಸ್ಕ್ರಾಲ್ ಮಾಡಿ.',
       stage1Indicator: '1. STEP ಮಾದರಿ ಅಪ್‌ಲೋಡ್',
       stage2Indicator: '2. ಭಾಗದ ಚಿತ್ರ ಸೆರೆಹಿಡಿಯಿರಿ',
       stage3Indicator: '3. ಪರಿಶೀಲನಾ ಪ್ರಕ್ರಿಯೆ',
@@ -721,6 +738,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       stage1ErrorTooLarge: 'ಆಯ್ಕೆಮಾಡಿದ ಫೈಲ್ 100 MB ಮಿತಿಯನ್ನು ಮೀರಿದೆ.',
       stage1ErrorGeneric: 'ಅಪ್‌ಲೋಡ್ ಪೂರ್ಣಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
       stepReadyBadge: 'STEP ಮಾದರಿ ಸಿದ್ಧವಾಗಿದೆ',
+      stepMissingBadge: 'STEP ಮಾದರಿ ಆಯ್ಕೆಮಾಡಿಲ್ಲ',
+      stepScrollBtn: 'ಕೆಳಗೆ STEP ಮಾದರಿ ಆಯ್ಕೆಮಾಡಿ',
+      stepNeededAfterCapture: 'ಚಿತ್ರ ಸಿದ್ಧವಾಗಿದೆ. ಪರಿಶೀಲನೆಗೆ STEP ಮಾದರಿಯನ್ನು ಕೆಳಗೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+      quickCaptureHeading: 'ಕ್ಯಾಮೆರಾ ಸೆರೆಹಿಡಿಯುವಿಕೆ',
+      quickCaptureSupport:
+        'ನೇರ ಆಟೋ-ಕ್ಯಾಪ್ಚರ್‌ಗಾಗಿ ಕ್ಯಾಮೆರಾ ಆನ್ ಮಾಡಿ ಅಥವಾ JPG/PNG ಫೋಟೋ ಆಯ್ಕೆಮಾಡಲು ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಒತ್ತಿರಿ.',
+      autoCaptureLabel: 'ಆಟೋ-ಕ್ಯಾಪ್ಚರ್',
+      autoCaptureCountdown: 'ಸ್ವಯಂ ಸೆರೆಹಿಡಿಯುವಿಕೆ',
       stage2Heading: 'ಭಾಗದ ಚಿತ್ರವನ್ನು ಸೆರೆಹಿಡಿಯಿರಿ',
       stage2Support:
         'ಭಾಗವನ್ನು ಸರಿಯಾಗಿ ಇರಿಸಿ ಸ್ಪಷ್ಟ ಚಿತ್ರವನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ ಅಥವಾ ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ಫೋಟೋವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
@@ -741,7 +766,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
         'ಲೈವ್ ಕ್ಯಾಮೆರಾ ಬಳಸಲು HTTPS ಅಥವಾ localhost (ಸುರಕ್ಷಿತ ಸಂದರ್ಭ) ಅಗತ್ಯವಿದೆ. ಕೆಳಗೆ ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
       cameraIdleHelp:
         'ಲೈವ್ ಚಿತ್ರೀಕರಣಕ್ಕಾಗಿ ಕ್ಯಾಮೆರಾ ಆನ್ ಮಾಡಿ ಅಥವಾ JPG/JPEG/PNG ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.',
-      uploadImageBtn: 'ಭಾಗದ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ',
+      uploadImageBtn: 'ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+      uploadImageQuickBtn: 'ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
       useSampleImageBtn: 'ಮಾದರಿ ಭಾಗದ ಫೋಟೋ ಸೆರೆಹಿಡಿಯಿರಿ (DEMO)',
       imageFormatNote: 'ಬೆಂಬಲಿತ ಚಿತ್ರ ಫಾರ್ಮ್ಯಾಟ್‌ಗಳು: JPG, JPEG, PNG (ಗರಿಷ್ಠ 25 MB)',
       imageRetakeBtn: 'ಮತ್ತೆ ಸೆರೆಹಿಡಿಯಿರಿ',
@@ -988,7 +1014,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     inspection: {
       pageHeading: 'निरीक्षण शुरू करें',
       pageSupport:
-        'पहले STEP संदर्भ मॉडल अपलोड करें। इसके बाद गुणवत्ता जांच शुरू करने के लिए पुर्जे की छवि कैप्चर करें।',
+        'ऊपर सीधे पुर्जे की छवि कैप्चर या अपलोड करें, या अपना STEP संदर्भ मॉडल चुनने के लिए नीचे स्क्रॉल करें।',
       stage1Indicator: '1. STEP मॉडल अपलोड',
       stage2Indicator: '2. पुर्जे की छवि कैप्चर',
       stage3Indicator: '3. निरीक्षण प्रक्रिया',
@@ -1014,6 +1040,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       stage1ErrorTooLarge: 'चयनित फ़ाइल 100 MB सीमा से अधिक है।',
       stage1ErrorGeneric: 'अपलोड पूरा नहीं हो सका। कृपया पुनः प्रयास करें।',
       stepReadyBadge: 'STEP मॉडल तैयार है',
+      stepMissingBadge: 'कोई STEP मॉडल चयनित नहीं',
+      stepScrollBtn: 'नीचे STEP मॉडल चुनें',
+      stepNeededAfterCapture: 'छवि तैयार है। निरीक्षण चलाने के लिए नीचे STEP मॉडल चुनें।',
+      quickCaptureHeading: 'कैमरा कैप्चर',
+      quickCaptureSupport:
+        'डायरेक्ट ऑटो-कैप्चर के लिए कैमरा सक्षम करें या JPG/PNG फ़ाइल चुनने के लिए छवि अपलोड पर क्लिक करें।',
+      autoCaptureLabel: 'ऑटो-कैप्चर',
+      autoCaptureCountdown: 'ऑटो-कैप्चर हो रहा है',
       stage2Heading: 'पुर्जे की छवि कैप्चर करें',
       stage2Support:
         'पुर्जे को सही स्थिति में रखें और स्पष्ट छवि कैप्चर करें, या मौजूदा फ़ोटो अपलोड करें।',
@@ -1034,7 +1068,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
         'लाइव कैमरा के लिए HTTPS या localhost (सुरक्षित संदर्भ) आवश्यक है। नीचे छवि अपलोड से JPG या PNG चुनें।',
       cameraIdleHelp:
         'लाइव कैप्चर के लिए कैमरा चालू करें या JPG/JPEG/PNG फ़ाइल चुनने के लिए छवि अपलोड पर जाएं।',
-      uploadImageBtn: 'पुर्जे की फ़ोटो चुनें',
+      uploadImageBtn: 'छवि अपलोड करें',
+      uploadImageQuickBtn: 'छवि अपलोड करें',
       useSampleImageBtn: 'नमूना पुर्जा फ़ोटो कैप्चर करें (DEMO)',
       imageFormatNote: 'समर्थित छवि प्रारूप: JPG, JPEG, PNG (अधिकतम 25 MB)',
       imageRetakeBtn: 'पुनः कैप्चर करें',

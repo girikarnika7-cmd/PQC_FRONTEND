@@ -14,15 +14,6 @@ export const PublicHeader: React.FC = () => {
         >
           {t.brandName}
         </Link>
-
-        <div className="flex items-center shrink-0">
-          <Link
-            to="/login"
-            className="rounded-md border border-[#DCE3E8] bg-[#F2F5F7] px-4 py-1.5 text-sm font-medium text-[#17232D] hover:border-[#087E8B] hover:text-[#087E8B] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087E8B]"
-          >
-            {t.nav.login}
-          </Link>
-        </div>
       </div>
     </header>
   );

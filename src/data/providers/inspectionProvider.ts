@@ -21,6 +21,9 @@ import { validateStepFile } from '../../utils/inspectionValidation';
  * interface and swap the exported instance.
  */
 export interface InspectionDataProvider {
+  getStoredStepReference(): StepReferenceFile | null;
+  saveStoredStepReference(stepRef: StepReferenceFile): void;
+  clearStoredStepReference(): void;
   uploadStepModel(
     file: File,
     signal?: AbortSignal,
@@ -39,8 +42,39 @@ export interface InspectionDataProvider {
 }
 
 const HISTORY_STORAGE_KEY = 'pqc_history_records_v1';
+const ACTIVE_STEP_STORAGE_KEY = 'pqc_active_step_reference_v1';
 
 class MockInspectionProvider implements InspectionDataProvider {
+  getStoredStepReference(): StepReferenceFile | null {
+    try {
+      const raw = window.localStorage.getItem(ACTIVE_STEP_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as StepReferenceFile | null;
+      if (parsed && typeof parsed.fileName === 'string' && parsed.fileName.length > 0) {
+        return parsed;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  saveStoredStepReference(stepRef: StepReferenceFile): void {
+    try {
+      window.localStorage.setItem(ACTIVE_STEP_STORAGE_KEY, JSON.stringify(stepRef));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  clearStoredStepReference(): void {
+    try {
+      window.localStorage.removeItem(ACTIVE_STEP_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   async uploadStepModel(
     file: File,
     signal?: AbortSignal,
@@ -91,18 +125,20 @@ class MockInspectionProvider implements InspectionDataProvider {
     }
 
     const ext = check.extension === '.stp' ? '.stp' : '.step';
+    const stepData: StepReferenceFile = {
+      id: `step-${Date.now()}`,
+      fileName: file.name,
+      fileSizeBytes: file.size,
+      extension: ext,
+      uploadedAt: new Date().toISOString(),
+      uploadMode: 'mock',
+      partLabel: file.name.replace(/\.(step|stp)$/i, ''),
+    };
+    this.saveStoredStepReference(stepData);
     return {
       ok: true,
       isMockResponse: true,
-      data: {
-        id: `step-${Date.now()}`,
-        fileName: file.name,
-        fileSizeBytes: file.size,
-        extension: ext,
-        uploadedAt: new Date().toISOString(),
-        uploadMode: 'mock',
-        partLabel: file.name.replace(/\.(step|stp)$/i, ''),
-      },
+      data: stepData,
     };
   }
 
