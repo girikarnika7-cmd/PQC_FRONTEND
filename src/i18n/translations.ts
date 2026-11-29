@@ -148,6 +148,7 @@ export interface TranslationDictionary {
     stepMissingBadge: string;
     stepScrollBtn: string;
     stepNeededAfterCapture: string;
+    stage1ConditionalNote: string;
     quickCaptureHeading: string;
     quickCaptureSupport: string;
     autoCaptureLabel: string;
@@ -432,9 +433,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       stage1ErrorTooLarge: 'The selected file exceeds the 100 MB frontend validation limit.',
       stage1ErrorGeneric: 'Upload could not be completed. Please try again.',
       stepReadyBadge: 'STEP model ready',
-      stepMissingBadge: 'No STEP model selected',
-      stepScrollBtn: 'Choose STEP Model Below',
-      stepNeededAfterCapture: 'Part image ready. Scroll down to choose a STEP model to run inspection.',
+      stepMissingBadge: 'Module STEP matched automatically if on file',
+      stepScrollBtn: 'Upload STEP Model Below',
+      stepNeededAfterCapture: 'Part image ready for inspection.',
+      stage1ConditionalNote: 'If no STEP model is present for this module yet, upload it below.',
       quickCaptureHeading: 'Capture Camera',
       quickCaptureSupport:
         'Enable your camera for direct auto-capture or manual snapshot, or click Upload Image to choose a JPG/PNG file.',
@@ -738,9 +740,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       stage1ErrorTooLarge: 'ಆಯ್ಕೆಮಾಡಿದ ಫೈಲ್ 100 MB ಮಿತಿಯನ್ನು ಮೀರಿದೆ.',
       stage1ErrorGeneric: 'ಅಪ್‌ಲೋಡ್ ಪೂರ್ಣಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
       stepReadyBadge: 'STEP ಮಾದರಿ ಸಿದ್ಧವಾಗಿದೆ',
-      stepMissingBadge: 'STEP ಮಾದರಿ ಆಯ್ಕೆಮಾಡಿಲ್ಲ',
-      stepScrollBtn: 'ಕೆಳಗೆ STEP ಮಾದರಿ ಆಯ್ಕೆಮಾಡಿ',
-      stepNeededAfterCapture: 'ಚಿತ್ರ ಸಿದ್ಧವಾಗಿದೆ. ಪರಿಶೀಲನೆಗೆ STEP ಮಾದರಿಯನ್ನು ಕೆಳಗೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+      stepMissingBadge: 'ಮಾಡ್ಯೂಲ್‌ಗೆ STEP ಮಾದರಿ ಲಭ್ಯವಿದ್ದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬಳಸಲಾಗುತ್ತದೆ',
+      stepScrollBtn: 'ಕೆಳಗೆ STEP ಮಾದರಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+      stepNeededAfterCapture: 'ಭಾಗದ ಚಿತ್ರ ಪರಿಶೀಲನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ.',
+      stage1ConditionalNote: 'ಈ ಮಾಡ್ಯೂಲ್‌ಗೆ ಇನ್ನೂ ಯಾವುದೇ STEP ಮಾದರಿ ಇಲ್ಲದಿದ್ದರೆ, ಕೆಳಗೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
       quickCaptureHeading: 'ಕ್ಯಾಮೆರಾ ಸೆರೆಹಿಡಿಯುವಿಕೆ',
       quickCaptureSupport:
         'ನೇರ ಆಟೋ-ಕ್ಯಾಪ್ಚರ್‌ಗಾಗಿ ಕ್ಯಾಮೆರಾ ಆನ್ ಮಾಡಿ ಅಥವಾ JPG/PNG ಫೋಟೋ ಆಯ್ಕೆಮಾಡಲು ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಒತ್ತಿರಿ.',
@@ -1040,9 +1043,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       stage1ErrorTooLarge: 'चयनित फ़ाइल 100 MB सीमा से अधिक है।',
       stage1ErrorGeneric: 'अपलोड पूरा नहीं हो सका। कृपया पुनः प्रयास करें।',
       stepReadyBadge: 'STEP मॉडल तैयार है',
-      stepMissingBadge: 'कोई STEP मॉडल चयनित नहीं',
-      stepScrollBtn: 'नीचे STEP मॉडल चुनें',
-      stepNeededAfterCapture: 'छवि तैयार है। निरीक्षण चलाने के लिए नीचे STEP मॉडल चुनें।',
+      stepMissingBadge: 'मॉड्यूल के लिए उपलब्ध होने पर बैकग्राउंड STEP स्वचालित उपयोग होगा',
+      stepScrollBtn: 'नीचे STEP मॉडल अपलोड करें',
+      stepNeededAfterCapture: 'पुर्जे की छवि निरीक्षण के लिए तैयार है।',
+      stage1ConditionalNote: 'यदि इस मॉड्यूल के लिए पहले से कोई STEP मॉडल मौजूद नहीं है, तो नीचे अपलोड करें।',
       quickCaptureHeading: 'कैमरा कैप्चर',
       quickCaptureSupport:
         'डायरेक्ट ऑटो-कैप्चर के लिए कैमरा सक्षम करें या JPG/PNG फ़ाइल चुनने के लिए छवि अपलोड पर क्लिक करें।',

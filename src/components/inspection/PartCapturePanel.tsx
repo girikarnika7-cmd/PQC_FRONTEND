@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   AlertCircle,
-  ArrowDown,
   ArrowRight,
   Camera,
   CheckCircle2,
@@ -473,18 +472,8 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-2.5 rounded-lg border border-[#DCE3E8] bg-[#F2F5F7] px-3 py-2 text-xs">
+          <div className="flex items-center gap-2 rounded-lg border border-[#DCE3E8] bg-[#F2F5F7] px-3 py-2 text-xs">
             <span className="text-[#647586]">{t.inspection.stepMissingBadge}</span>
-            {onRequestScrollToStep && (
-              <button
-                type="button"
-                onClick={onRequestScrollToStep}
-                className="inline-flex items-center gap-1 font-semibold text-[#087E8B] hover:underline whitespace-nowrap"
-              >
-                <span>{t.inspection.stepScrollBtn}</span>
-                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
           </div>
         )}
       </div>
@@ -948,20 +937,9 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {partImage && !stepReference && onRequestScrollToStep && (
-              <button
-                type="button"
-                onClick={onRequestScrollToStep}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#087E8B] bg-[#087E8B]/8 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#087E8B] hover:bg-[#087E8B]/15"
-              >
-                <span>{t.inspection.stepScrollBtn}</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-
             <button
               type="button"
-              disabled={!stepReference || !partImage}
+              disabled={!partImage}
               onClick={onContinueToInspection}
               className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#066875] disabled:cursor-not-allowed disabled:bg-[#AAB6C0]"
             >
@@ -970,12 +948,6 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
             </button>
           </div>
         </div>
-
-        {partImage && !stepReference && onRequestScrollToStep && (
-          <p className="mt-3 text-xs font-medium text-[#087E8B]">
-            {t.inspection.stepNeededAfterCapture}
-          </p>
-        )}
 
         {partImage && (
           <p className="mt-2 text-xs text-[#647586] font-mono tabular-nums">
