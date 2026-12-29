@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   Camera,
   CheckCircle2,
@@ -24,28 +25,32 @@ import { FLANGE_GEOMETRY_SPEC, holePolarToXY } from '../3d/flangeGeometrySpec';
 
 interface PartCapturePanelProps {
   variant: 'quick' | 'stage2';
+  initialMethod?: 'camera' | 'upload';
   stepReference: StepReferenceFile | null;
   partImage: PartImageFile | null;
   onPartImageChange: (image: PartImageFile | null) => void;
   onRequestScrollToStep?: () => void;
   onBackToStep?: () => void;
+  onBack?: () => void;
   onContinueToInspection: () => void;
   headingId?: string;
 }
 
 export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
   variant,
+  initialMethod = 'camera',
   stepReference,
   partImage,
   onPartImageChange,
   onRequestScrollToStep,
   onBackToStep,
+  onBack,
   onContinueToInspection,
   headingId = 'capture-panel-heading',
 }) => {
   const { t, effectiveReducedMotion } = useAppTranslation();
 
-  const [captureMethod, setCaptureMethod] = useState<'camera' | 'upload'>('camera');
+  const [captureMethod, setCaptureMethod] = useState<'camera' | 'upload'>(initialMethod);
   const [autoCaptureEnabled, setAutoCaptureEnabled] = useState(true);
   const [autoCountdown, setAutoCountdown] = useState<number | null>(null);
   const [cameraState, setCameraState] = useState<CameraPermissionState>('idle');
@@ -69,6 +74,14 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
       videoRef.current.srcObject = null;
     }
   }, []);
+
+  useEffect(() => {
+    setCaptureMethod(initialMethod);
+    if (initialMethod === 'upload') {
+      stopCameraStream();
+      setCameraState('idle');
+    }
+  }, [initialMethod, stopCameraStream]);
 
   useEffect(() => {
     return () => {
@@ -415,160 +428,88 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
     }
   };
 
-  const isQuick = variant === 'quick';
-  const headingText = isQuick
-    ? t.inspection.quickCaptureHeading
-    : t.inspection.stage2Heading;
-  const supportText = isQuick
-    ? t.inspection.quickCaptureSupport
-    : t.inspection.stage2Support;
+  const headingText =
+    captureMethod === 'upload'
+      ? t.inspection.methodUpload
+      : variant === 'quick'
+        ? t.inspection.quickCaptureHeading
+        : t.inspection.stage2Heading;
 
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border border-[#DCE3E8] bg-[#FFFFFF] p-6 sm:p-8 space-y-5"
+      className="rounded-xl border border-[#DCE3E8] bg-[#FFFFFF] p-5 sm:p-6 space-y-4"
     >
-      {/* Panel Header + Active STEP Reference Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE3E8] pb-4">
-        <div>
+      {/* Minimal Header with Top-Left Back Arrow + Top-Right Inspect Arrow */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {onBack && (
+            <button
+              type="button"
+              aria-label="Back"
+              onClick={() => {
+                stopCameraStream();
+                onBack();
+              }}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DCE3E8] bg-[#F2F5F7] text-[#17232D] transition-colors hover:border-[#087E8B] hover:bg-[#087E8B]/8 hover:text-[#087E8B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087E8B]"
+            >
+              <ArrowLeft className="h-4.5 w-4.5" aria-hidden="true" />
+            </button>
+          )}
           <h2
             id={headingId}
-            className="font-display text-xl font-bold text-[#17232D]"
+            className="font-display text-lg sm:text-xl font-bold text-[#17232D] truncate"
           >
             {headingText}
           </h2>
-          <p className="mt-1 text-sm text-[#455563]">{supportText}</p>
         </div>
 
-        {stepReference ? (
-          <div className="flex items-center gap-3 rounded-lg border border-[#16A36A]/30 bg-[#16A36A]/8 px-3 py-2 text-xs">
-            <CheckCircle2
-              className="h-4 w-4 shrink-0 text-[#16A36A]"
-              aria-hidden="true"
-            />
-            <div>
+        <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
+          {stepReference ? (
+            <div className="flex items-center gap-2 rounded-lg border border-[#16A36A]/30 bg-[#16A36A]/8 px-3 py-1.5 text-xs">
+              <CheckCircle2
+                className="h-3.5 w-3.5 shrink-0 text-[#16A36A]"
+                aria-hidden="true"
+              />
               <span className="font-semibold text-[#16A36A]">
                 {t.inspection.stepReadyBadge}:
-              </span>{' '}
-              <span className="font-mono text-[#17232D]">
+              </span>
+              <span className="font-mono text-[#17232D] max-w-[140px] truncate">
                 {stepReference.fileName}
               </span>
+              {(onBackToStep || onRequestScrollToStep) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onRequestScrollToStep) {
+                      onRequestScrollToStep();
+                    } else if (onBackToStep) {
+                      stopCameraStream();
+                      onBackToStep();
+                    }
+                  }}
+                  className="ml-1 text-xs font-medium text-[#087E8B] hover:underline whitespace-nowrap"
+                >
+                  {t.inspection.backToStepBtn}
+                </button>
+              )}
             </div>
-            {(onBackToStep || onRequestScrollToStep) && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (onRequestScrollToStep) {
-                    onRequestScrollToStep();
-                  } else if (onBackToStep) {
-                    stopCameraStream();
-                    onBackToStep();
-                  }
-                }}
-                className="ml-2 text-xs font-medium text-[#087E8B] hover:underline whitespace-nowrap"
-              >
-                {t.inspection.backToStepBtn}
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 rounded-lg border border-[#DCE3E8] bg-[#F2F5F7] px-3 py-2 text-xs">
-            <span className="text-[#647586]">{t.inspection.stepMissingBadge}</span>
-          </div>
-        )}
-      </div>
+          ) : (
+            <span className="rounded-lg border border-[#DCE3E8] bg-[#F2F5F7] px-2.5 py-1 text-xs text-[#647586]">
+              {t.inspection.stepMissingBadge}
+            </span>
+          )}
 
-      {/* Mode Switcher + Direct Auto-Capture Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div
-            role="tablist"
-            aria-label="Part image input method"
-            className="inline-flex rounded-lg bg-[#E9EFF2] p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={captureMethod === 'camera'}
-              onClick={() => {
-                setCaptureMethod('camera');
-                setImageError(null);
-              }}
-              className={`relative inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
-                captureMethod === 'camera'
-                  ? 'text-[#17232D]'
-                  : 'text-[#455563] hover:text-[#17232D]'
-              }`}
-            >
-              {captureMethod === 'camera' && (
-                <motion.span
-                  layoutId={
-                    effectiveReducedMotion
-                      ? undefined
-                      : `capture-method-pill-${variant}`
-                  }
-                  transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                  className="absolute inset-0 rounded-md bg-[#FFFFFF] shadow-sm"
-                />
-              )}
-              <Camera className="relative z-10 h-4 w-4" aria-hidden="true" />
-              <span className="relative z-10">{t.inspection.methodCapture}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={captureMethod === 'upload'}
-              onClick={() => {
-                stopCameraStream();
-                setCameraState('idle');
-                setCaptureMethod('upload');
-                setImageError(null);
-              }}
-              className={`relative inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
-                captureMethod === 'upload'
-                  ? 'text-[#17232D]'
-                  : 'text-[#455563] hover:text-[#17232D]'
-              }`}
-            >
-              {captureMethod === 'upload' && (
-                <motion.span
-                  layoutId={
-                    effectiveReducedMotion
-                      ? undefined
-                      : `capture-method-pill-${variant}`
-                  }
-                  transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                  className="absolute inset-0 rounded-md bg-[#FFFFFF] shadow-sm"
-                />
-              )}
-              <ImagePlus className="relative z-10 h-4 w-4" aria-hidden="true" />
-              <span className="relative z-10">{t.inspection.methodUpload}</span>
-            </button>
-          </div>
-
-          {/* Direct Auto-Capture Toggle */}
           <button
             type="button"
-            role="switch"
-            aria-checked={autoCaptureEnabled}
-            onClick={() => setAutoCaptureEnabled((prev) => !prev)}
-            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
-              autoCaptureEnabled
-                ? 'border-[#087E8B]/40 bg-[#087E8B]/10 text-[#087E8B]'
-                : 'border-[#DCE3E8] bg-[#F2F5F7] text-[#647586]'
-            }`}
+            disabled={!partImage}
+            onClick={onContinueToInspection}
+            className="inline-flex items-center gap-2.5 rounded-lg bg-[#087E8B] px-7 py-3 text-base font-bold text-white shadow-[0_6px_16px_rgba(8,126,139,0.22)] transition-all hover:bg-[#066875] disabled:cursor-not-allowed disabled:bg-[#AAB6C0] disabled:shadow-none whitespace-nowrap shrink-0"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t.inspection.autoCaptureLabel}:</span>
-            <span className="font-semibold">
-              {autoCaptureEnabled ? 'ON' : 'OFF'}
-            </span>
+            <span>{t.inspection.continueBtn}</span>
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-
-        <span className="text-xs text-[#647586]">
-          {t.inspection.imageFormatNote}
-        </span>
       </div>
 
       {imageError && (
@@ -581,8 +522,8 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
         </div>
       )}
 
-      {/* Centered Viewport / Preview Box */}
-      <div className="mx-auto max-w-4xl">
+      {/* Full-Width Viewport / Preview Box */}
+      <div className="w-full">
         <div
           onDragOver={(e) => {
             if (!partImage) {
@@ -598,11 +539,7 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
               handleImageFileSelected(e.dataTransfer.files?.[0]);
             }
           }}
-          className={`relative flex ${
-            isQuick
-              ? 'min-h-[300px] sm:min-h-[360px]'
-              : 'min-h-[360px] sm:min-h-[440px]'
-          } flex-col items-center justify-center overflow-hidden rounded-xl border bg-[#17232D] bg-cad-grid transition-colors ${
+          className={`relative flex min-h-[340px] sm:min-h-[440px] lg:min-h-[500px] flex-col items-center justify-center overflow-hidden rounded-xl border bg-[#17232D] bg-cad-grid transition-colors ${
             isDraggingImage
               ? 'border-[#35D0BE] ring-2 ring-[#35D0BE]/30'
               : 'border-[#DCE3E8]'
@@ -618,11 +555,7 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
 
           {partImage ? (
             <>
-              <div
-                className={`relative z-10 flex ${
-                  isQuick ? 'h-[300px] sm:h-[360px]' : 'h-[360px] sm:h-[440px]'
-                } w-full items-center justify-center overflow-auto p-3`}
-              >
+              <div className="relative z-10 flex h-[340px] sm:h-[440px] lg:h-[500px] w-full items-center justify-center overflow-auto p-3">
                 <motion.img
                   key={partImage.id}
                   initial={
@@ -700,9 +633,7 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
                     setCameraStreamReady(true);
                   }
                 }}
-                className={`relative z-10 ${
-                  isQuick ? 'h-[300px] sm:h-[360px]' : 'h-[360px] sm:h-[440px]'
-                } w-full object-contain`}
+                className="relative z-10 h-[340px] sm:h-[440px] lg:h-[500px] w-full object-contain"
               />
               {autoCountdown !== null && (
                 <div className="absolute left-5 top-5 z-20 flex items-center gap-2 rounded-md border border-[#35D0BE]/50 bg-[#17232D]/90 px-3 py-1.5 text-xs font-medium text-[#35D0BE] backdrop-blur-xs">
@@ -721,49 +652,49 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
               )}
             </>
           ) : (
-            <div className="relative z-10 max-w-lg px-6 py-8 text-center">
+            <div className="relative z-10 max-w-2xl px-6 py-10 text-center">
               {captureMethod === 'camera' ? (
                 <>
-                  <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-full border border-[#8495A5]/40 bg-[#263544] text-[#35D0BE]">
-                    <Camera className="h-6 w-6" aria-hidden="true" />
+                  <div className="mx-auto flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full border-2 border-[#8495A5]/45 bg-[#263544] text-[#35D0BE] shadow-lg">
+                    <Camera className="h-10 w-10 sm:h-11 sm:w-11" aria-hidden="true" />
                   </div>
                   {cameraState === 'requesting' && (
-                    <p className="mt-4 text-sm text-[#DCE3E8]">
+                    <p className="mt-5 text-base sm:text-lg font-medium text-[#DCE3E8]">
                       Requesting browser camera access...
                     </p>
                   )}
                   {cameraState === 'denied' && (
-                    <p className="mt-4 text-sm text-[#F2F5F7]">
+                    <p className="mt-5 text-base sm:text-lg font-medium text-[#F2F5F7]">
                       {t.inspection.cameraPermissionDenied}
                     </p>
                   )}
                   {cameraState === 'insecure_context' && (
-                    <p className="mt-4 text-sm text-[#F2F5F7]">
+                    <p className="mt-5 text-base sm:text-lg font-medium text-[#F2F5F7]">
                       {t.inspection.cameraInsecureContext}
                     </p>
                   )}
                   {cameraState === 'busy' && (
-                    <p className="mt-4 text-sm text-[#F2F5F7]">
+                    <p className="mt-5 text-base sm:text-lg font-medium text-[#F2F5F7]">
                       {t.inspection.cameraBusy}
                     </p>
                   )}
                   {(cameraState === 'unavailable' || cameraState === 'error') && (
-                    <p className="mt-4 text-sm text-[#F2F5F7]">
+                    <p className="mt-5 text-base sm:text-lg font-medium text-[#F2F5F7]">
                       {t.inspection.cameraUnavailable}
                     </p>
                   )}
                   {cameraState === 'idle' && (
-                    <p className="mt-4 text-sm text-[#DCE3E8]">
+                    <p className="mt-5 text-base sm:text-lg font-medium text-[#DCE3E8]">
                       {t.inspection.cameraIdleHelp}
                     </p>
                   )}
-                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                  <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#066875]"
+                      className="inline-flex items-center gap-2.5 rounded-xl bg-[#087E8B] px-7 py-3.5 text-base font-bold text-white shadow-md hover:bg-[#066875] transition-colors"
                     >
-                      <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Camera className="h-5 w-5" aria-hidden="true" />
                       <span>
                         {cameraState === 'denied' ||
                         cameraState === 'unavailable' ||
@@ -777,44 +708,44 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
                     <button
                       type="button"
                       onClick={() => imageInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 rounded-md border border-[#8495A5]/40 bg-[#263544] px-4 py-2 text-xs font-medium text-[#F2F5F7] hover:border-[#35D0BE]"
+                      className="inline-flex items-center gap-2.5 rounded-xl border border-[#8495A5]/45 bg-[#263544] px-7 py-3.5 text-base font-semibold text-[#F2F5F7] hover:border-[#35D0BE] transition-colors"
                     >
-                      <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ImagePlus className="h-5 w-5" aria-hidden="true" />
                       <span>{t.inspection.uploadImageQuickBtn}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleCaptureSamplePhoto}
-                      className="inline-flex items-center gap-2 rounded-md border border-[#35D0BE]/40 bg-[#1B2B38] px-4 py-2 text-xs font-medium text-[#35D0BE] hover:bg-[#223646]"
+                      className="inline-flex items-center gap-2.5 rounded-xl border-2 border-[#35D0BE]/50 bg-[#1B2B38] px-7 py-3.5 text-base font-semibold text-[#35D0BE] hover:bg-[#223646] transition-colors"
                     >
-                      <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Camera className="h-5 w-5" aria-hidden="true" />
                       <span>{t.inspection.useSampleImageBtn}</span>
                     </button>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-full border border-[#8495A5]/40 bg-[#263544] text-[#35D0BE]">
-                    <ImagePlus className="h-6 w-6" aria-hidden="true" />
+                  <div className="mx-auto flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full border-2 border-[#8495A5]/45 bg-[#263544] text-[#35D0BE] shadow-lg">
+                    <ImagePlus className="h-10 w-10 sm:h-11 sm:w-11" aria-hidden="true" />
                   </div>
-                  <p className="mt-4 text-sm text-[#DCE3E8]">
+                  <p className="mt-5 text-base sm:text-xl font-semibold text-[#DCE3E8]">
                     {t.inspection.imageFormatNote}
                   </p>
-                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                  <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
                     <button
                       type="button"
                       onClick={() => imageInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#066875]"
+                      className="inline-flex items-center gap-2.5 rounded-xl bg-[#087E8B] px-8 py-4 text-base sm:text-lg font-bold text-white shadow-md hover:bg-[#066875] transition-colors"
                     >
-                      <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ImagePlus className="h-5 w-5" aria-hidden="true" />
                       <span>{t.inspection.uploadImageBtn}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleCaptureSamplePhoto}
-                      className="inline-flex items-center gap-2 rounded-md border border-[#35D0BE]/40 bg-[#1B2B38] px-4 py-2 text-xs font-medium text-[#35D0BE] hover:bg-[#223646]"
+                      className="inline-flex items-center gap-2.5 rounded-xl border-2 border-[#35D0BE]/50 bg-[#1B2B38] px-8 py-4 text-base sm:text-lg font-semibold text-[#35D0BE] hover:bg-[#223646] transition-colors"
                     >
-                      <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Camera className="h-5 w-5" aria-hidden="true" />
                       <span>{t.inspection.useSampleImageBtn}</span>
                     </button>
                   </div>
@@ -834,48 +765,150 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
           onChange={(e) => handleImageFileSelected(e.target.files?.[0])}
         />
 
-        {/* Controls Bar */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            {partImage ? (
-              <>
+        {/* Bottom Controls Bar: Mode Switcher + Actions + Continue */}
+        <div className="mt-4 space-y-3 border-t border-[#DCE3E8] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Mode Switcher + Auto-Capture placed at the bottom */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="tablist"
+                aria-label="Input method"
+                className="inline-flex rounded-lg bg-[#E9EFF2] p-1"
+              >
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={captureMethod === 'camera'}
                   onClick={() => {
-                    handleRemoveImage();
-                    startCamera();
+                    setCaptureMethod('camera');
+                    setImageError(null);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#DCE3E8] bg-[#F2F5F7] px-3.5 py-2 text-xs font-medium text-[#17232D] hover:border-[#087E8B]"
+                  className={`relative inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    captureMethod === 'camera'
+                      ? 'text-[#17232D]'
+                      : 'text-[#455563] hover:text-[#17232D]'
+                  }`}
                 >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.inspection.imageRetakeBtn}</span>
+                  {captureMethod === 'camera' && (
+                    <motion.span
+                      layoutId={
+                        effectiveReducedMotion
+                          ? undefined
+                          : `capture-method-pill-${variant}`
+                      }
+                      transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                      className="absolute inset-0 rounded-md bg-[#FFFFFF] shadow-sm"
+                    />
+                  )}
+                  <Camera className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="relative z-10">{t.inspection.methodCapture}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => imageInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#DCE3E8] bg-[#F2F5F7] px-3.5 py-2 text-xs font-medium text-[#17232D] hover:border-[#087E8B]"
+                  role="tab"
+                  aria-selected={captureMethod === 'upload'}
+                  onClick={() => {
+                    stopCameraStream();
+                    setCameraState('idle');
+                    setCaptureMethod('upload');
+                    setImageError(null);
+                  }}
+                  className={`relative inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    captureMethod === 'upload'
+                      ? 'text-[#17232D]'
+                      : 'text-[#455563] hover:text-[#17232D]'
+                  }`}
                 >
-                  <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.inspection.imageReplaceBtn}</span>
+                  {captureMethod === 'upload' && (
+                    <motion.span
+                      layoutId={
+                        effectiveReducedMotion
+                          ? undefined
+                          : `capture-method-pill-${variant}`
+                      }
+                      transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                      className="absolute inset-0 rounded-md bg-[#FFFFFF] shadow-sm"
+                    />
+                  )}
+                  <ImagePlus className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="relative z-10">{t.inspection.methodUpload}</span>
                 </button>
+              </div>
+
+              {captureMethod === 'camera' && (
                 <button
                   type="button"
-                  onClick={handleRemoveImage}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#DCE3E8] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#DC5454] hover:border-[#DC5454]"
+                  role="switch"
+                  aria-checked={autoCaptureEnabled}
+                  onClick={() => setAutoCaptureEnabled((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    autoCaptureEnabled
+                      ? 'border-[#087E8B]/40 bg-[#087E8B]/10 text-[#087E8B]'
+                      : 'border-[#DCE3E8] bg-[#F2F5F7] text-[#647586]'
+                  }`}
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.inspection.imageRemoveBtn}</span>
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t.inspection.autoCaptureLabel}</span>
+                  <span className="font-semibold">
+                    {autoCaptureEnabled ? 'ON' : 'OFF'}
+                  </span>
                 </button>
-              </>
-            ) : captureMethod === 'camera' ? (
-              <>
-                {cameraState === 'active' ? (
+              )}
+
+              <span className="text-[11px] text-[#647586]">
+                {t.inspection.imageFormatNote}
+              </span>
+            </div>
+
+            {partImage && (
+              <span className="text-xs text-[#647586] font-mono tabular-nums">
+                {partImage.fileName} · {formatBytes(partImage.fileSizeBytes)}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {partImage ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleRemoveImage();
+                      if (captureMethod === 'camera') {
+                        startCamera();
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#DCE3E8] bg-[#F2F5F7] px-3.5 py-2 text-xs font-medium text-[#17232D] hover:border-[#087E8B]"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.inspection.imageRetakeBtn}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => imageInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#DCE3E8] bg-[#F2F5F7] px-3.5 py-2 text-xs font-medium text-[#17232D] hover:border-[#087E8B]"
+                  >
+                    <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.inspection.imageReplaceBtn}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#DCE3E8] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#DC5454] hover:border-[#DC5454]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.inspection.imageRemoveBtn}</span>
+                  </button>
+                </>
+              ) : captureMethod === 'camera' ? (
+                cameraState === 'active' ? (
                   <>
                     <button
                       type="button"
                       disabled={!cameraStreamReady}
                       onClick={captureFromCamera}
-                      className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#066875] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-5 py-2 text-sm font-semibold text-white hover:bg-[#066875] disabled:opacity-60"
                     >
                       <Camera className="h-4 w-4" aria-hidden="true" />
                       <span>
@@ -890,7 +923,7 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
                         stopCameraStream();
                         setCameraState('idle');
                       }}
-                      className="rounded-md border border-[#DCE3E8] bg-[#F2F5F7] px-4 py-2.5 text-xs font-medium text-[#455563]"
+                      className="rounded-md border border-[#DCE3E8] bg-[#F2F5F7] px-3.5 py-2 text-xs font-medium text-[#455563]"
                     >
                       {t.inspection.cameraStopBtn}
                     </button>
@@ -900,7 +933,7 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#066875]"
+                      className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#066875]"
                     >
                       <Camera className="h-4 w-4" aria-hidden="true" />
                       <span>
@@ -916,44 +949,26 @@ export const PartCapturePanel: React.FC<PartCapturePanelProps> = ({
                     <button
                       type="button"
                       onClick={() => imageInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 rounded-md border border-[#DCE3E8] bg-[#F2F5F7] px-4 py-2.5 text-sm font-medium text-[#17232D] hover:border-[#087E8B]"
+                      className="inline-flex items-center gap-2 rounded-md border border-[#DCE3E8] bg-[#F2F5F7] px-4 py-2 text-sm font-medium text-[#17232D] hover:border-[#087E8B]"
                     >
                       <ImagePlus className="h-4 w-4" aria-hidden="true" />
                       <span>{t.inspection.uploadImageQuickBtn}</span>
                     </button>
                   </>
-                )}
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => imageInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#066875]"
-              >
-                <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                <span>{t.inspection.uploadImageBtn}</span>
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={!partImage}
-              onClick={onContinueToInspection}
-              className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#066875] disabled:cursor-not-allowed disabled:bg-[#AAB6C0]"
-            >
-              <span>{t.inspection.continueBtn}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+                )
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => imageInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 rounded-md bg-[#087E8B] px-5 py-2 text-sm font-semibold text-white hover:bg-[#066875]"
+                >
+                  <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.inspection.uploadImageBtn}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
-
-        {partImage && (
-          <p className="mt-2 text-xs text-[#647586] font-mono tabular-nums">
-            {partImage.fileName} · {formatBytes(partImage.fileSizeBytes)}
-          </p>
-        )}
       </div>
     </section>
   );

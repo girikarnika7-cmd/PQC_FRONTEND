@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { Globe, Home } from 'lucide-react';
 import { AppBottomBar } from '../navigation/AppBottomBar';
+import { ProductQualityLogo } from '../branding/ProductQualityLogo';
 import { useAppTranslation } from '../../i18n/LanguageContext';
 
 export const AppShell: React.FC = () => {
@@ -10,13 +11,14 @@ export const AppShell: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F2F5F7] text-[#455563] flex flex-col">
       <header className="sticky top-0 z-30 border-b border-[#DCE3E8] bg-[#FFFFFF]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center min-w-0">
             <Link
               to="/app"
-              className="font-display text-sm font-bold tracking-tight text-[#17232D] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087E8B] rounded"
+              className="inline-flex items-center gap-2.5 font-display text-base font-extrabold tracking-tight text-[#112430] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087E8B] rounded"
             >
-              {t.brandName}
+              <ProductQualityLogo className="h-8 w-8 rounded-md" />
+              <span>{t.brandName}</span>
             </Link>
           </div>
 
@@ -53,7 +55,7 @@ export const AppShell: React.FC = () => {
       </header>
 
       <main className="flex-1 pb-24">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1400px] px-4 py-4 sm:px-6 lg:px-8">
           <Outlet />
         </div>
       </main>
